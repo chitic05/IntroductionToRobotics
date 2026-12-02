@@ -36,8 +36,8 @@ public:
         gpio_set_level(pins_.rs, 0);
         gpio_set_level(pins_.en, 0);
 
-        // Wait >40ms after VCC rises above 2.7V
-        vTaskDelay(pdMS_TO_TICKS(50));
+        // Non-blocking RTOS delay while 5V rail & HD44780 power-on reset settle
+        vTaskDelay(pdMS_TO_TICKS(100));
 
         // HD44780 4-bit initialization sequence
         write_nibble(0x03);
@@ -52,26 +52,26 @@ public:
         write_nibble(0x02); // Switch to 4-bit interface
         esp_rom_delay_us(150);
 
-        // Function Set: 4-bit mode, 2 lines, 5x8 font (0x28)
+        // Function Set: 4-bit mode, 2 lines, 5x8 font
         send_command(0x28);
 
-        // Display Control: Display ON, Cursor OFF, Blink OFF (0x0C)
+        // Display Control: Display ON, Cursor OFF, Blink OFF
         send_command(0x0C);
 
         clear();
 
-        // Entry Mode Set: Increment cursor, no display shift (0x06)
+        // Entry Mode Set: Increment cursor, no display shift
         send_command(0x06);
     }
 
     void clear() {
         send_command(0x01);
-        vTaskDelay(pdMS_TO_TICKS(2));
+        esp_rom_delay_us(2500); // > 1.52ms required by HD44780
     }
 
     void home() {
         send_command(0x02);
-        vTaskDelay(pdMS_TO_TICKS(2));
+        esp_rom_delay_us(2500); // > 1.52ms required by HD44780
     }
 
     void set_cursor(uint8_t col, uint8_t row) {
@@ -91,6 +91,23 @@ public:
         send_byte(static_cast<uint8_t>(c), true);
     }
 
+    void create_char(uint8_t slot, const uint8_t (&bitmap)[8][5]) {
+        slot &= 0x07;
+        send_command(0x40 | (slot << 3));
+
+        for (int r = 0; r < 8; ++r) {
+            uint8_t row_byte = 0;
+            for (int c = 0; c < 5; ++c) {
+                if (bitmap[r][c]) {
+                    row_byte |= (1U << (4 - c));
+                }
+            }
+            send_byte(row_byte, true);
+        }
+
+        set_cursor(0, 0);
+    }
+
     void display_on() {
         send_command(0x0C);
     }
@@ -104,11 +121,11 @@ private:
 
     void pulse_enable() {
         gpio_set_level(pins_.en, 0);
-        esp_rom_delay_us(1);
+        esp_rom_delay_us(2);
         gpio_set_level(pins_.en, 1);
-        esp_rom_delay_us(1);
+        esp_rom_delay_us(2);
         gpio_set_level(pins_.en, 0);
-        esp_rom_delay_us(50);
+        esp_rom_delay_us(100); // Execution time for standard HD44780 instructions
     }
 
     void write_nibble(uint8_t nibble) {
