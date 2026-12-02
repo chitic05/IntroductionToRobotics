@@ -81,4 +81,4 @@ La finalul fiecărei runde (`gameover_task`), timpul supraviețuit este comparat
 ### Demonstrație Video
 În videoclipul de mai jos este prezentat circuitul asamblat și funcționarea completă a jocului **Reactor Core** (pornirea din meniu prin shake, controlul temperaturii cu senzorul ultrasonic, remedierea fisurii și a ventilatorului blocat, precum și salvarea scorului):
 
-[**Urmăriți Demonstrația Video pe YouTube**](https://youtu.be/LINK_VIDEO_AICI)
+[**Urmăriți Demonstrația Video pe YouTube**](https://youtu.be/XGSJofb0aJI)
