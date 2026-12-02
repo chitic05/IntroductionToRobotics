@@ -75,6 +75,7 @@ La finalul fiecărei runde (`gameover_task`), timpul supraviețuit este comparat
 
 ### Schemă Circuit și Montaj
 ![Schema circuit](./img/schema.jpeg)
+*Notă schemă: Componenta reprezentată printr-un simbol de LED în schema electrică corespunde, în montajul fizic, **fotorezistorului (LDR)** conectat la `GPIO 36` (`ADC1_CH0`).*
 ![Montaj asamblat](./img/montaj.jpeg)
 
 ### Demonstrație Video
